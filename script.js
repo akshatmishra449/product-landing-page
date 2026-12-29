@@ -156,7 +156,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // =============================================
     // State Management
     // =============================================
-    let cart = [];
+    const CART_KEY = 'techstore-cart';
+    let cart = loadCart();
     let currentFilter = 'all';
     let currentTestimonial = 0;
 
@@ -325,7 +326,33 @@ document.addEventListener('DOMContentLoaded', function() {
         updateCart();
     };
 
+    // Only ids and quantities are stored, so prices always come from the product list
+    function loadCart() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+            return saved.flatMap(({ id, quantity }) => {
+                const product = products.find(p => p.id === id);
+                return product && Number.isInteger(quantity) && quantity > 0
+                    ? [{ ...product, quantity }]
+                    : [];
+            });
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function saveCart() {
+        try {
+            localStorage.setItem(CART_KEY, JSON.stringify(
+                cart.map(({ id, quantity }) => ({ id, quantity }))
+            ));
+        } catch (error) {
+            // Storage can be unavailable (e.g. private browsing); the cart still works
+        }
+    }
+
     function updateCart() {
+        saveCart();
         const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
         const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
