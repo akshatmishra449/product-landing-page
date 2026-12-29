@@ -372,11 +372,15 @@ document.addEventListener('DOMContentLoaded', function() {
     // =============================================
     // Toast Notification
     // =============================================
+    let toastTimer = null;
+
     function showToast(message) {
+        // Restart the timer so an earlier toast cannot hide this one early
+        clearTimeout(toastTimer);
         toastMessage.textContent = message;
         toast.classList.add('show');
 
-        setTimeout(() => {
+        toastTimer = setTimeout(() => {
             toast.classList.remove('show');
         }, 3000);
     }
